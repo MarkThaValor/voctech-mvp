@@ -8,6 +8,8 @@ export function FocusPlayer() {
   const [isPlaying, setIsPlaying] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [volume, setVolume] = useState(50);
+  const [waveType, setWaveType] = useState<OscillatorType>("sine");
   
   // Audio state
   const audioCtx = useRef<AudioContext | null>(null);
@@ -32,11 +34,11 @@ export function FocusPlayer() {
       gainNode.current.connect(audioCtx.current.destination);
 
       oscillator1.current = audioCtx.current.createOscillator();
-      oscillator1.current.type = "sine";
+      oscillator1.current.type = waveType;
       oscillator1.current.frequency.setValueAtTime(200, audioCtx.current.currentTime);
       
       oscillator2.current = audioCtx.current.createOscillator();
-      oscillator2.current.type = "sine";
+      oscillator2.current.type = waveType;
       oscillator2.current.frequency.setValueAtTime(210, audioCtx.current.currentTime);
 
       const panner1 = audioCtx.current.createStereoPanner();
@@ -60,7 +62,7 @@ export function FocusPlayer() {
     if (!isPlaying) {
       initAudio();
       audioCtx.current?.resume();
-      gainNode.current?.gain.linearRampToValueAtTime(0.08, audioCtx.current!.currentTime + 1);
+      gainNode.current?.gain.linearRampToValueAtTime((volume / 100) * 0.16, audioCtx.current!.currentTime + 1);
       setIsPlaying(true);
     } else {
       gainNode.current?.gain.linearRampToValueAtTime(0, audioCtx.current!.currentTime + 0.5);
@@ -118,7 +120,7 @@ export function FocusPlayer() {
             )}
           </div>
           <span className="text-[9px] font-medium opacity-40">
-            {isPlaying ? "Deep Focus | Alpha 10Hz" : "Stationary Focus Off"}
+            {isPlaying ? `Deep Focus | Alpha 10Hz${waveType !== "sine" ? " (Triangle)" : ""}` : "Stationary Focus Off"}
           </span>
         </div>
 
@@ -130,8 +132,33 @@ export function FocusPlayer() {
               exit={{ width: 0, opacity: 0 }}
               className="flex items-center gap-2 overflow-hidden border-l border-border/50 ml-2 pl-3"
             >
-              <Volume2 className="w-3.5 h-3.5 opacity-40" />
-              <Waves className="w-3.5 h-3.5 opacity-40" />
+              <Volume2 className="w-3.5 h-3.5 opacity-40 shrink-0" />
+              <input
+                type="range"
+                min="0"
+                max="100"
+                value={volume}
+                onChange={(e) => {
+                  const newVol = parseInt(e.target.value);
+                  setVolume(newVol);
+                  if (isPlaying && gainNode.current && audioCtx.current) {
+                    gainNode.current.gain.setTargetAtTime((newVol / 100) * 0.16, audioCtx.current.currentTime, 0.1);
+                  }
+                }}
+                className="w-16 h-1 bg-border appearance-none outline-none accent-accent cursor-pointer rounded-full"
+              />
+              <button 
+                onClick={() => {
+                  const newType = waveType === "sine" ? "triangle" : "sine";
+                  setWaveType(newType);
+                  if (oscillator1.current) oscillator1.current.type = newType;
+                  if (oscillator2.current) oscillator2.current.type = newType;
+                }}
+                className="ml-1 outline-none"
+                title="Toggle Wave Type"
+              >
+                <Waves className={`w-3.5 h-3.5 transition-opacity ${waveType === "triangle" ? "opacity-100 text-accent" : "opacity-40 hover:opacity-100"}`} />
+              </button>
             </motion.div>
           )}
         </AnimatePresence>
