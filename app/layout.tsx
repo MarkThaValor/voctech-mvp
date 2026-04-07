@@ -8,6 +8,8 @@ import { Navbar } from "@/components/Navbar";
 import { MobileNav } from "@/components/MobileNav";
 import InstallPrompt from "@/components/InstallPrompt";
 import { ContextMenu } from "@/components/ContextMenu";
+import { FocusPlayer } from "@/components/FocusPlayer";
+import { BuilderBadge } from "@/components/BuilderBadge";
 
 const inter = Inter({
   variable: "--font-sans",
@@ -61,6 +63,8 @@ export default function RootLayout({
           <MobileNav />
           <InstallPrompt />
           <ContextMenu />
+          <FocusPlayer />
+          <BuilderBadge />
         </Providers>
       </body>
     </html>

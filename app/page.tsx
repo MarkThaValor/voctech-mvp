@@ -137,6 +137,14 @@ export default function Home() {
     mouseY.set(y);
   };
 
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: scrollRef,
+    offset: ["start end", "end end"]
+  });
+
+  const pathLength = useSpring(scrollYProgress, { stiffness: 100, damping: 30 });
+
   return (
     <div 
       ref={containerRef}
@@ -149,12 +157,12 @@ export default function Home() {
         
         {/* 3D Depth Particles/Orbs */}
         <motion.div 
-          style={{ x: layer1X, y: layer1Y }}
-          className="absolute top-1/4 -left-20 w-80 h-80 bg-primary/20 rounded-full blur-[120px] pointer-events-none" 
+          style={{ x: layer1X, y: layer1Y, willChange: "transform" }}
+          className="absolute top-1/4 -left-20 w-80 h-80 bg-primary/20 rounded-full blur-[80px] md:blur-[120px] pointer-events-none" 
         />
         <motion.div 
-          style={{ x: layer2X, y: layer2Y }}
-          className="absolute bottom-1/4 -right-20 w-96 h-96 bg-accent/20 rounded-full blur-[150px] pointer-events-none" 
+          style={{ x: layer2X, y: layer2Y, willChange: "transform" }}
+          className="absolute bottom-1/4 -right-20 w-96 h-96 bg-accent/20 rounded-full blur-[100px] md:blur-[150px] pointer-events-none" 
         />
       </div>
 
@@ -224,8 +232,27 @@ export default function Home() {
       </main>
 
       {/* 7-Day Grid */}
-      <section className="relative z-10 px-6 md:px-12 py-32 bg-foreground/[0.02] border-y border-border">
-        <div className="max-w-7xl mx-auto">
+      <section ref={scrollRef} className="relative z-10 px-6 md:px-12 py-32 bg-foreground/[0.02] border-y border-border overflow-hidden">
+        {/* Neural Path Filament */}
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full max-w-7xl pointer-events-none opacity-20 hidden lg:block">
+          <svg width="100%" height="100%" viewBox="0 0 1000 1000" fill="none" preserveAspectRatio="none">
+            <motion.path
+              d="M500,0 C600,200 400,300 500,500 C600,700 400,800 500,1000"
+              stroke="url(#neural-gradient)"
+              strokeWidth="2"
+              strokeDasharray="1"
+              style={{ pathLength }}
+            />
+            <defs>
+              <linearGradient id="neural-gradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stopColor="var(--primary)" />
+                <stop offset="100%" stopColor="var(--accent)" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+
+        <div className="max-w-7xl mx-auto relative z-10">
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-20 gap-8">
             <div className="max-w-xl">
               <h2 className="text-4xl md:text-5xl font-display font-bold mb-6 italic">The Protocol</h2>

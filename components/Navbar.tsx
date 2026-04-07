@@ -36,7 +36,19 @@ export function Navbar() {
         >
           <Brain className="w-5 h-5 text-background" />
         </motion.div>
-        <span className="text-xl font-display font-bold tracking-tighter">VOCTECH</span>
+        <div className="flex items-center gap-0.5 overflow-hidden">
+          {"VOCTECH".split("").map((letter, i) => (
+            <motion.span
+              key={i}
+              initial={{ y: 0 }}
+              whileHover={{ y: -5, color: "var(--accent)" }}
+              transition={{ type: "spring", stiffness: 300, damping: 10 }}
+              className="text-xl font-display font-bold tracking-tighter inline-block"
+            >
+              {letter}
+            </motion.span>
+          ))}
+        </div>
       </Link>
 
       <div className="flex items-center gap-8">
